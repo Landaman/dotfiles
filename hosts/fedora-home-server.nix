@@ -41,6 +41,7 @@ nixpkgs.lib.nixosSystem {
           ../apps/lang
           ../apps/window/hyprland
           ../apps/desktop/firefox.nix
+          ../apps/desktop/chrome.nix
           ../apps/utilities/tailscale
           ../apps/catppuccin.nix
         ];
