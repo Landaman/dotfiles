@@ -1,3 +1,3 @@
 final: prev: {
-  dotrush = final.callPackage ../packages/dotrush.nix { };
+  dotrush = final.callPackage ../packages/dotrush { };
 }

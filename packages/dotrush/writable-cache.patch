@@ -1,0 +1,88 @@
+diff --git a/src/DotRush.Common/Logging/LogConfig.cs b/src/DotRush.Common/Logging/LogConfig.cs
+index 91be5fe..6d59e35 100644
+--- a/src/DotRush.Common/Logging/LogConfig.cs
++++ b/src/DotRush.Common/Logging/LogConfig.cs
+@@ -6,7 +6,7 @@ using NLog.Targets.Wrappers;
+ namespace DotRush.Common.Logging;
+
+ public static class LogConfig {
+-    private static readonly string _logDir = Path.Combine(AppContext.BaseDirectory, "logs");
++    private static readonly string _logDir = Path.Combine(RuntimeInfo.WritableDirectory, "logs");
+     public static readonly string ErrorLogFile = Path.Combine(_logDir, "Error.log");
+     public static readonly string DebugLogFile = Path.Combine(_logDir, "Debug.log");
+
+diff --git a/src/DotRush.Common/RuntimeInfo.cs b/src/DotRush.Common/RuntimeInfo.cs
+index 12f560a..47cb977 100644
+--- a/src/DotRush.Common/RuntimeInfo.cs
++++ b/src/DotRush.Common/RuntimeInfo.cs
+@@ -10,6 +10,9 @@ public static class RuntimeInfo {
+
+     public static bool IsRunningOnVSCode => File.Exists(Path.Combine(AppContext.BaseDirectory, "..", "..", "main.js"));
+
++    /// <summary>Gets or sets the directory used for writable runtime files</summary>
++    public static string WritableDirectory { get; set; } = AppContext.BaseDirectory;
++
+     public static string ExecExtension => IsWindows ? ".exe" : "";
+     public static string HomeDirectory => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+     public static string ProgramX86Directory => IsWindows
+diff --git a/src/DotRush.Roslyn.Navigation/NavigationHost.cs b/src/DotRush.Roslyn.Navigation/NavigationHost.cs
+index 4359be7..3b3a75b 100644
+--- a/src/DotRush.Roslyn.Navigation/NavigationHost.cs
++++ b/src/DotRush.Roslyn.Navigation/NavigationHost.cs
+@@ -1,3 +1,4 @@
++using DotRush.Common;
+ using DotRush.Common.Extensions;
+ using DotRush.Common.Logging;
+ using DotRush.Roslyn.CodeAnalysis.Components;
+@@ -22,8 +23,8 @@ public class NavigationHost : IClearable {
+     private readonly Dictionary<string, ProjectId> temporaryDocuments;
+
+     public NavigationHost() {
+-        decompiledCodeDirectory = Path.Combine(AppContext.BaseDirectory, "_decompiled_");
+-        generatedCodeDirectory = Path.Combine(AppContext.BaseDirectory, "_generated_");
++        decompiledCodeDirectory = Path.Combine(RuntimeInfo.WritableDirectory, "_decompiled_");
++        generatedCodeDirectory = Path.Combine(RuntimeInfo.WritableDirectory, "_generated_");
+         currentClassLogger = new CurrentClassLogger(nameof(NavigationHost));
+         temporaryDocuments = new Dictionary<string, ProjectId>();
+         assemblyDecompiler = new AssemblyDecompiler();
+diff --git a/src/DotRush.Roslyn.Server/Main.cs b/src/DotRush.Roslyn.Server/Main.cs
+index dd5ef28..6c38944 100644
+--- a/src/DotRush.Roslyn.Server/Main.cs
++++ b/src/DotRush.Roslyn.Server/Main.cs
+@@ -20,6 +20,16 @@ public class Program {
+     private static TestExplorerService testExplorerService = null!;
+
+     public static Task<int> Main(string[] args) {
++        var cacheRoot = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
++        if (cacheRoot == null || !Path.IsPathFullyQualified(cacheRoot))
++            cacheRoot = RuntimeInfo.IsWindows
++                ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
++                : Path.Combine(RuntimeInfo.HomeDirectory, ".cache");
++
++        RuntimeInfo.WritableDirectory = Path.Combine(cacheRoot, "dotrush");
++        if (RuntimeInfo.IsRunningOnVSCode)
++            RuntimeInfo.WritableDirectory = Path.Combine(RuntimeInfo.WritableDirectory, "vscode");
++
+         var input = Console.OpenStandardInput();
+         var output = Console.OpenStandardOutput();
+         Console.SetError(TextWriter.Null);
+diff --git a/src/DotRush.Roslyn.Workspaces/Components/ShadowCopyAnalyzerLoader.cs b/src/DotRush.Roslyn.Workspaces/Components/ShadowCopyAnalyzerLoader.cs
+index 63fc0f7..f719ae3 100644
+--- a/src/DotRush.Roslyn.Workspaces/Components/ShadowCopyAnalyzerLoader.cs
++++ b/src/DotRush.Roslyn.Workspaces/Components/ShadowCopyAnalyzerLoader.cs
+@@ -1,5 +1,6 @@
+ using System.Collections.Concurrent;
+ using System.Reflection;
++using DotRush.Common;
+ using DotRush.Common.Extensions;
+ using Microsoft.CodeAnalysis;
+ using FileSystemExtensions = DotRush.Common.Extensions.FileSystemExtensions;
+@@ -12,7 +13,7 @@ public class ShadowCopyAnalyzerLoader : IAnalyzerAssemblyLoader, IDisposable {
+     private readonly object copyLock = new();
+
+     static ShadowCopyAnalyzerLoader() {
+-        var baseDirectory = Path.Combine(AppContext.BaseDirectory, "_analyzersCopy_");
++        var baseDirectory = Path.Combine(RuntimeInfo.WritableDirectory, "_analyzersCopy_");
+         shadowCopyDirectory = Path.Combine(baseDirectory, Guid.NewGuid().ToString());
+
+         if (!Directory.Exists(baseDirectory))

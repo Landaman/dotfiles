@@ -133,6 +133,11 @@ in
               # Otherwise DotRush downloads its debugger into the immutable extension directory
               postInstall = ''
                 ln -s ${pkgs.clrdbg}/lib/clrdbg "$out/$installPrefix/extension/bin/Debugger"
+
+                # Keep the server within the extension layout so DotRush selects VS Code completion
+                serverDir="$out/$installPrefix/extension/bin/LanguageServer"
+                rm -rf "$serverDir"
+                cp -R "${pkgs.dotrush}/lib/dotrush" "$serverDir"
               '';
             })
           ];
