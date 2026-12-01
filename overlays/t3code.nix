@@ -1,6 +1,6 @@
 final: prev:
 let
-  version = "0.1.11";
+  version = "0.1.13";
   appName = "T3 Code (Beta)";
   electron = final.electron_44;
 
@@ -12,7 +12,7 @@ let
         owner = "pingdotgg";
         repo = "t3code";
         tag = "v${version}";
-        hash = "sha256-oI8gyTWFgtTmVK+0cVQaEcfO8EzxUUOW5s8JFG/z/U8=";
+        hash = "sha256-Frk9YQmkR5MrIo0+eMmYqFkit/Y2tf3JkOXy1c6srbs=";
       };
 
       pnpmDeps = final.fetchPnpmDeps {
@@ -24,7 +24,7 @@ let
           ;
         pnpm = final.pnpm_12;
         fetcherVersion = 5;
-        hash = "sha256-s/vm8Ox4o/AYpNC/amYP1KFWwh7SY5bCmVBuIJn9f/c=";
+        hash = "sha256-5ncmrXOIU3sxrB6XaauC/6PPL4YyHaUO62ST1y1O2B8=";
       };
 
       postInstall =
@@ -88,9 +88,26 @@ let
     }
   );
 
-  resourceMonitor = prev.t3code.resourceMonitor.override {
-    t3code-unwrapped = unwrapped;
-  };
+  resourceMonitor =
+    (prev.t3code.resourceMonitor.override {
+      t3code-unwrapped = unwrapped;
+    }).overrideAttrs
+      (attrs: {
+        cargoDeps = final.rustPlatform.fetchCargoVendor {
+          inherit (attrs) src sourceRoot;
+          hash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
+        };
+
+        # Use the BSD ps and GNU date available to Darwin builds
+        postPatch =
+          (attrs.postPatch or "")
+          + final.lib.optionalString final.stdenv.hostPlatform.isDarwin ''
+            substituteInPlace src/main.rs \
+              --replace-fail 'Command::new("ps")' 'Command::new("${final.ps}/bin/ps")' \
+              --replace-fail '"-r",' '"-d",' \
+              --replace-fail '&(row.start_time_micros / 1_000_000).to_string(),' '&format!("@{}", row.start_time_micros / 1_000_000),'
+          '';
+      });
 in
 {
   t3code = prev.t3code.override (
