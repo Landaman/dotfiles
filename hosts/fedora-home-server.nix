@@ -58,7 +58,7 @@ nixpkgs.lib.nixosSystem {
         };
 
         services.tailscale.autoConnect.enable = true;
-        services.avahi.settings.server.allow-interfaces = [
+        networking.lanInterfaces = [
           "wlan0"
           "enp3s0f1"
         ];

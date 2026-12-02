@@ -27,6 +27,7 @@
       ../apps/services/pi-hole
       {
         headless.enable = true;
+        networking.lanInterfaces = [ "wlan0" ];
         # Limit concurrent cache imports to reduce memory and microSD I/O pressure
         nix.settings.max-substitution-jobs = 2;
         nixpkgs.overlays = overlays;

@@ -62,15 +62,25 @@ in
     ports = [ webBackend ];
   };
 
-  # Follow the Wi-Fi interface's address while keeping FTL's web listeners on loopback
-  networking.firewall.interfaces.wlan0.allowedTCPPorts = [ 80 ];
-  systemd.sockets.pihole-web-lan = {
-    wantedBy = [ "sockets.target" ];
-    listenStreams = [ "0.0.0.0:80" ];
-    socketConfig.BindToDevice = "wlan0";
-  };
+  # Follow the LAN interfaces' addresses while keeping FTL's web listener on loopback
+  networking.firewall.interfaces = lib.genAttrs config.networking.lanInterfaces (_: {
+    allowedTCPPorts = [ 80 ];
+  });
+  systemd.sockets = lib.listToAttrs (
+    map (interface: {
+      name = "pihole-web-lan-${interface}";
+      value = {
+        wantedBy = [ "sockets.target" ];
+        listenStreams = [ "0.0.0.0:80" ];
+        socketConfig = {
+          BindToDevice = interface;
+          Service = "pihole-web-lan.service";
+        };
+      };
+    }) config.networking.lanInterfaces
+  );
 
-  systemd.services.pihole-web-lan = {
+  systemd.services.pihole-web-lan = lib.mkIf (config.networking.lanInterfaces != [ ]) {
     wants = [ "pihole-ftl.service" ];
     after = [ "pihole-ftl.service" ];
     serviceConfig = {

@@ -2,6 +2,7 @@
 {
   imports = [
     ../modules/headless.nix
+    ../modules/lan.nix
     ../modules/user.nix
   ];
 

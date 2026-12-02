@@ -19,12 +19,20 @@ in
   };
 
   # Forward the LAN socket to Homebridge's loopback UI, including WebSockets
-  systemd.sockets.homebridge-lan = {
-    wantedBy = [ "sockets.target" ];
-    listenStreams = [ "0.0.0.0:${servePort}" ];
-    socketConfig.BindToDevice = "wlan0";
-  };
-  systemd.services.homebridge-lan = {
+  systemd.sockets = lib.listToAttrs (
+    map (interface: {
+      name = "homebridge-lan-${interface}";
+      value = {
+        wantedBy = [ "sockets.target" ];
+        listenStreams = [ "0.0.0.0:${servePort}" ];
+        socketConfig = {
+          BindToDevice = interface;
+          Service = "homebridge-lan.service";
+        };
+      };
+    }) config.networking.lanInterfaces
+  );
+  systemd.services.homebridge-lan = lib.mkIf (config.networking.lanInterfaces != [ ]) {
     wants = [ "homebridge.service" ];
     after = [ "homebridge.service" ];
     serviceConfig = {
@@ -34,7 +42,7 @@ in
   };
 
   # Required so that Homebridge subrouters/service discovery works
-  networking.firewall.trustedInterfaces = [ "wlan0" ];
+  networking.firewall.trustedInterfaces = config.networking.lanInterfaces;
 
   services.tailscale.tags = lib.mkAfter [ "tag:homebridge" ];
   services.tailscale.machineServe.${servePort} = {
