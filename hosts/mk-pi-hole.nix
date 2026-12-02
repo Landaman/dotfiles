@@ -23,6 +23,7 @@
       ../settings
       ../settings/wifi.nix
       ../apps/utilities/tailscale
+      ../apps/services/avahi.nix
       ../apps/services/pi-hole
       {
         headless.enable = true;

@@ -43,6 +43,7 @@ nixpkgs.lib.nixosSystem {
           ../apps/desktop/firefox.nix
           ../apps/desktop/chrome.nix
           ../apps/utilities/tailscale
+          ../apps/services/avahi.nix
           ../apps/catppuccin.nix
         ];
 
@@ -57,6 +58,10 @@ nixpkgs.lib.nixosSystem {
         };
 
         services.tailscale.autoConnect.enable = true;
+        services.avahi.settings.server.allow-interfaces = [
+          "wlan0"
+          "enp3s0f1"
+        ];
 
         home-manager.users.${config.user.username} = {
           catppuccin.autoEnable = false;
