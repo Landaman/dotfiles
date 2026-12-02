@@ -47,6 +47,7 @@ in
       dns = {
         listeningMode = "ALL";
         dnssec = true;
+        specialDomains.iCloudPrivateRelay = false;
         upstreams = [
           "127.0.0.1#${toString unboundPort}"
         ];
