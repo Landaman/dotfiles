@@ -26,6 +26,8 @@
       ../apps/services/pi-hole
       {
         headless.enable = true;
+        # Limit concurrent cache imports to reduce memory and microSD I/O pressure
+        nix.settings.max-substitution-jobs = 2;
         nixpkgs.overlays = overlays;
         services.tailscale.autoConnect.enable = true;
       }
