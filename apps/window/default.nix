@@ -1,5 +1,6 @@
+{ _class, ... }:
 {
   imports = [
-    ./aerospace.nix
+    (if _class == "nixos" then ./hyprland else ./aerospace.nix)
   ];
 }
