@@ -6,6 +6,7 @@
 }:
 let
   unboundPort = 5335;
+  webBackend = "127.0.0.1:8080";
 in
 {
   services.pihole-ftl = {
@@ -58,7 +59,24 @@ in
   services.pihole-web = {
     enable = true;
     hostName = "${config.networking.hostName}.taild05b73.ts.net";
-    ports = [ "127.0.0.1:443s" ];
+    ports = [ webBackend ];
+  };
+
+  # Follow the Wi-Fi interface's address while keeping FTL's web listeners on loopback
+  networking.firewall.interfaces.wlan0.allowedTCPPorts = [ 80 ];
+  systemd.sockets.pihole-web-lan = {
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "0.0.0.0:80" ];
+    socketConfig.BindToDevice = "wlan0";
+  };
+
+  systemd.services.pihole-web-lan = {
+    wants = [ "pihole-ftl.service" ];
+    after = [ "pihole-ftl.service" ];
+    serviceConfig = {
+      DynamicUser = true;
+      ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd ${webBackend}";
+    };
   };
 
   # This is by far the simplest solution to getting timesync
@@ -159,7 +177,7 @@ in
   services.tailscale.tags = lib.mkBefore [ "tag:pi-hole" ];
   services.tailscale.machineServe = {
     "443" = {
-      target = "https+insecure://127.0.0.1:443";
+      target = "http://${webBackend}";
       depends = [ "pihole-ftl.service" ];
     };
   };
