@@ -129,7 +129,8 @@ in
               app="$out/Applications/${appName}.app/Contents/Resources/app"
 
               # Capture only upstream's optional runtime environment, without the build PATH
-              env -u PATH -u T3CODE_RESOURCE_MONITOR_PATH ELECTRON_RUN_AS_NODE=1 \
+              env -u PATH -u T3CODE_RESOURCE_MONITOR_PATH -u T3CODE_CLOUDFLARED_PATH \
+                -u T3CODE_TELEMETRY_ENABLED ELECTRON_RUN_AS_NODE=1 \
                 "$out/bin/t3code-desktop" -e '
                   const fs = require("node:fs");
                   const path = require("node:path");
@@ -137,6 +138,8 @@ in
                   fs.writeFileSync(path.join(app, "nix-environment.json"), JSON.stringify({
                     providerPath: process.env.PATH,
                     resourceMonitorPath: process.env.T3CODE_RESOURCE_MONITOR_PATH,
+                    cloudflaredPath: process.env.T3CODE_CLOUDFLARED_PATH,
+                    telemetryEnabled: process.env.T3CODE_TELEMETRY_ENABLED,
                   }));
                   const manifestPath = path.join(app, "package.json");
                   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -146,12 +149,18 @@ in
 
               # Keep Electron as CFBundleExecutable so LaunchServices retains its real PID
               cat > "$app/nix-entry.cjs" <<'EOF'
-              const { providerPath, resourceMonitorPath } = require("./nix-environment.json");
+              const { providerPath, resourceMonitorPath, cloudflaredPath, telemetryEnabled } = require("./nix-environment.json");
               if (providerPath) {
                 process.env.PATH = [providerPath, process.env.PATH].filter(Boolean).join(require("node:path").delimiter);
               }
               if (resourceMonitorPath && process.env.T3CODE_RESOURCE_MONITOR_PATH === undefined) {
                 process.env.T3CODE_RESOURCE_MONITOR_PATH = resourceMonitorPath;
+              }
+              if (cloudflaredPath && process.env.T3CODE_CLOUDFLARED_PATH === undefined) {
+                process.env.T3CODE_CLOUDFLARED_PATH = cloudflaredPath;
+              }
+              if (telemetryEnabled !== undefined && process.env.T3CODE_TELEMETRY_ENABLED === undefined) {
+                process.env.T3CODE_TELEMETRY_ENABLED = telemetryEnabled;
               }
               process.env.T3CODE_DISABLE_AUTO_UPDATE = "true";
               require("./apps/desktop/dist-electron/boot.cjs");
