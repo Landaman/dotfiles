@@ -16,7 +16,7 @@
   };
 }
 // lib.optionalAttrs (_class == "darwin") {
-  homebrew.casks = [ "tailscale-app" ];
+  environment.systemPackages = [ pkgs.tailscale-gui ];
   menuBar.hiddenApps = [ "io.tailscale.ipn.macsys" ];
 
   system.defaults.CustomUserPreferences."io.tailscale.ipn.macsys".HideDockIcon = true;

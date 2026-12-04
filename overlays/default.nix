@@ -7,6 +7,7 @@
   (import ./herdr-app.nix)
   (import ./ghostty.nix)
   (import ./terraform.nix)
+  (import ./tailscale.nix)
   (import ./corepack.nix)
   (import ./catppuccin-zsh-fsh.nix)
   (import ./zoxide-fzf-tmux-session.nix)
