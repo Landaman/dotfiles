@@ -31,6 +31,7 @@ in
       mv Tailscale.app "$out/Applications/"
       # The executable needs its bundle path to identify itself
       makeWrapper "$out/Applications/Tailscale.app/Contents/MacOS/Tailscale" "$out/bin/tailscale"
+      ln -s ${final.tailscale}/share "$out/share"
 
       runHook postInstall
     '';
