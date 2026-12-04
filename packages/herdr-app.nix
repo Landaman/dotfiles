@@ -15,17 +15,17 @@
 let
   inherit (stdenv.hostPlatform) system;
 
-  version = "0.1.18";
+  version = "0.1.20";
   appHashes = {
-    x86_64-linux = "sha256-ihHt153UCzSfcobPUZELYuIRNtr48DAFqf0sTcWDD4M=";
-    aarch64-linux = "sha256-O/UVBcsefWHmPM3CZV6IGfS0Urq+rZki/ku2/mnpE1A=";
-    aarch64-darwin = "sha256-aU834GL8okqeBDhnrru6zdlLU6FMOtpzshOxVeWwo2U=";
+    x86_64-linux = "sha256-1Supe3KzGeBFe8z5dInL6ltjb9v7+OUHMvt9F8K80tQ=";
+    aarch64-linux = "sha256-3tJ61/weI5MqTblR9Ctrj3kZvVdHf+PL3IovaZIqb/Q=";
+    aarch64-darwin = "sha256-iT0H5VpY7beP0rs5itGfZDYaz5wQpPVUOPU2gC03b7A=";
   };
-  coreVersion = "0.1.22";
+  coreVersion = "0.1.23";
   coreHashes = {
-    x86_64-linux = "sha256-MFTsOZLOgMVxXXIcqp3O+mBWch0V3BE/R1CvznY7pd8=";
-    aarch64-linux = "sha256-mHV5hSRdRfjXPdheaLE5t/FnwoSIu4nt2YNMP1pc9M8=";
-    aarch64-darwin = "sha256-kHmNqt76jRJrkO8Lzb6cfdqcbPvwEaJHBlq12jSPNQ4=";
+    x86_64-linux = "sha256-wneaGD2NrlGD4Io0krf8sk6V1domOGQoNlqISpwCBm0=";
+    aarch64-linux = "sha256-fqLUo+0dW4uTMx9yZmqr9uIZ3HPBeRqEq0/0pu+TSD0=";
+    aarch64-darwin = "sha256-QmJ8uTKNGBuAqqgvZOT0BP198S+fjHIyadcgjV6nbQk=";
   };
 
   linux = stdenv.hostPlatform.isLinux;

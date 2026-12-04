@@ -66,8 +66,8 @@ in
               mktplcRef = {
                 publisher = "ms-vscode";
                 name = "cpp-devtools";
-                version = "0.8.1";
-                hash = "sha256-eT+5gQebCtdW4onAkgRLgzfGqMn3hsEiLjsOcOHkbiY=";
+                version = "0.9.0";
+                hash = "sha256-LoATYKmdWikQ2ZK3IeJau9K6NnI1xoeL0HuGXMqKMGo=";
               };
             })
           ];

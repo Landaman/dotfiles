@@ -1,19 +1,19 @@
 final: prev:
 let
-  version = "0.172.0";
+  version = "0.173.0";
   src = final.fetchFromGitHub {
     owner = "openai";
     repo = "codex";
     tag = "rust-v${version}";
-    hash = "sha256-MDLBCNRb/1DNPZWegnF2yFDQU4IdSsgQcYOh0JV3EN8=";
+    hash = "sha256-zkDGLrm3Axi1raJlliepPzeS9PU2VwnlddFnrSr63x4=";
   };
 in
 {
   codex = prev.codex.overrideAttrs (finalAttrs: {
     inherit version;
     inherit src;
-    buildCommit = "3d86e43b075adeba2193ec5c22ac92f55afd82e6";
+    buildCommit = "fcff6f6317b59220fa4a928b10c8f75cc706960d";
 
-    cargoHash = "sha256-baArx7G/DmmT+1k4ykHoBnVU73ta0F+Hai4hWBkHV/Q=";
+    cargoHash = "sha256-yG1XYjACXbsDMaNe8rHYKJxi7NbGg09kJMb72FfwTvA=";
   });
 }
