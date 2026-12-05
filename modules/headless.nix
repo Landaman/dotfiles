@@ -14,7 +14,15 @@
       user.username = secrets.user.name;
       networking.hostName = systemName;
 
-      services.openssh.enable = true;
+      services.openssh = {
+        enable = true;
+        hostKeys = [
+          {
+            path = "/etc/ssh/ssh_host_mldsa44_ed25519_key";
+            type = "mldsa44-ed25519";
+          }
+        ];
+      };
       services.timesyncd.enable = true;
       security.sudo.wheelNeedsPassword = false;
 
