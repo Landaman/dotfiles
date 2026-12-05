@@ -49,6 +49,13 @@ nixpkgs.lib.nixosSystem {
 
         headless.enable = true;
 
+        # Leave headroom for services while deployments build and unpack on the HDD
+        nix.settings = {
+          max-jobs = 2;
+          cores = 2;
+          max-substitution-jobs = 2;
+        };
+
         system.stateVersion = "26.05";
 
         users.users.${config.user.username} = {
