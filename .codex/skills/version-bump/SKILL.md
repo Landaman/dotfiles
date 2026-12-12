@@ -75,24 +75,22 @@ you should delete the overlay and explain this to the user.
 
 ## Post-Update
 
-After any change, you should build but not activate the system flake. This
-does not apply if you have hit the exemption below on packages with significant
-build times. In that case, you should restore those and do a system build without
-those packages.
+### Validation
 
-If you run into any errors, follow the guidance below. Unless the guidance
-below indicates you should stop, you should make the changes necessary
-and continue rebuilding until the build either succeeds or you run into
-a stop condition.
+Verify the updated source and dependency hashes for each affected platform.
+Evaluate the affected system configurations and run focused builds for changed
+packages that can build quickly. Leave the system unactivated.
 
-### Packages with Significant Build Time
+Run a full system build if the user requests one or if it can complete without
+a lengthy source build. If an optional system build is already running when you
+discover a lengthy compilation, stop the build started for this task and
+continue with focused checks. Skip snapshot retries and temporary reversions
+whose sole purpose is to finish an optional system build.
 
-Some packages have very significant build time (i.e., have a Rust compilation
-step or similar). These packages do not need to be built in full. You should
-get to a point where you are as confident as can be that everything that needs
-doing is done (hashes, config updates, etc), but you do not need to wait for the
-built for those packages or the system packages to finish. Continue with other
-packages, and tell the user at the end.
+Investigate and retry failures in required checks, following the stop conditions
+below. For a slow package, finish once its hashes are verified, the affected
+configuration evaluates, and any practical focused checks are complete. Report
+which package and system builds remain unverified.
 
 ### Upstream Changes
 
@@ -121,6 +119,10 @@ You should try to update the hashes/checksums for other platforms.
 A Linux builder is available for your use on this system.
 
 ## Result
+
+For `all`, validation is complete once every flake input and separately pinned
+package in scope has been checked, the required checks have run, and any
+remaining blockers or unverified builds are reported.
 
 Create a table showing the user each package that was changed, the old version,
 and the new version. `nixpkgs` itself counts as one package for this purpose.
