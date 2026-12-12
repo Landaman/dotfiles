@@ -15,26 +15,26 @@ let
   sources = {
     aarch64-linux = {
       runtime = "linux-arm64";
-      hash = "sha256-Ud4yWstexZ2JDz/4j+d+gmUOGIrNFCEYMEsZQTM6n7M=";
+      hash = "sha256-0RsHKrKkzg/Zlx1W9y0TS1DO/mZc1T2eL7EjenJgK2o=";
     };
     x86_64-linux = {
       runtime = "linux-x64";
-      hash = "sha256-dn4H+HqcQ5uCZJ7iGb08dBxKOIMs3UcQ25TT8Xokm5E=";
+      hash = "sha256-nlQpXVVFBT5+H+eXbmT3rEXIvzzmVgHnku+JzF7dKq8=";
     };
     aarch64-darwin = {
       runtime = "osx-arm64";
-      hash = "sha256-05/Tlr3Gohe7VeTL7LTdgC94gHKowj9QKMfVyhK2Tu0=";
+      hash = "sha256-//+MqANAGcbCDJSSvT1+r6YaBfxWvXvjPM7nud/+qUk=";
     };
     x86_64-darwin = {
       runtime = "osx-x64";
-      hash = "sha256-kuMfZpCUnZxJddVq5kYD0hc4ztKKFhlxaVi+LVkvDg0=";
+      hash = "sha256-6JXh4Zr7z47e8ceG3LQ+8RouExQoSzS5z9too5W0Vig=";
     };
   };
   source = sources.${stdenvNoCC.hostPlatform.system};
 in
 stdenvNoCC.mkDerivation rec {
   pname = "clrdbg";
-  version = "18.1.0";
+  version = "18.2.1";
   src = fetchurl {
     url = "https://github.com/JaneySprings/clrdbg/releases/download/${version}/clrdbg_${source.runtime}.zip";
     inherit (source) hash;

@@ -43,9 +43,26 @@ in
           checkInputs = [ pkgs.vimPlugins.neotest ];
           luaAttr = pkgs.neovim-unwrapped.lua.pkgs.rustaceanvim.overrideAttrs (
             old:
-            lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+            {
+              # Backport the cursor diagnostic fix for Neovim 0.12
+              patches = (old.patches or [ ]) ++ [
+                (pkgs.fetchpatch {
+                  url = "https://github.com/mrcjkb/rustaceanvim/commit/cd3a11d0d43a88758797f4317e1bd52a393079ef.patch";
+                  includes = [ "lua/rustaceanvim/commands/diagnostic.lua" ];
+                  hash = "sha256-29QBwHW2Z1AocdDRFsL/FpSAE+lxIcU00IqVosJ5hIw=";
+                })
+              ];
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               # Rust-analyzer workspace initialization can time out in Linux build checks
               bustedFlags = (old.bustedFlags or [ ]) ++ [ "--exclude-pattern=^lsp_spec%.lua$" ];
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+              # Allow rust-analyzer time to initialize and reload the workspace in the sandbox
+              preCheck = (old.preCheck or "") + ''
+                substituteInPlace spec/integration/lsp_spec.lua \
+                  --replace-fail 'local timeout_ms = 10000' 'local timeout_ms = 120000'
+              '';
             }
           );
         };

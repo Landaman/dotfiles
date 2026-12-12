@@ -1,8 +1,14 @@
 final: prev:
 let
-  version = "0.1.13";
+  version = "0.1.15";
   appName = "T3 Code (Beta)";
   electron = final.electron_44;
+
+  # Match the resolved lockfile specifier expected by nixpkgs' pnpm
+  patchUndiciSpecifier = ''
+    substituteInPlace apps/server/package.json \
+      --replace-fail '"undici": "catalog:"' '"undici": "8.12.4"'
+  '';
 
   unwrapped = prev.t3code.unwrapped.overrideAttrs (
     finalAttrs: oldAttrs: {
@@ -12,7 +18,7 @@ let
         owner = "pingdotgg";
         repo = "t3code";
         tag = "v${version}";
-        hash = "sha256-Frk9YQmkR5MrIo0+eMmYqFkit/Y2tf3JkOXy1c6srbs=";
+        hash = "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=";
       };
 
       pnpmDeps = final.fetchPnpmDeps {
@@ -24,8 +30,23 @@ let
           ;
         pnpm = final.pnpm_12;
         fetcherVersion = 5;
-        hash = "sha256-5ncmrXOIU3sxrB6XaauC/6PPL4YyHaUO62ST1y1O2B8=";
+        postPatch = patchUndiciSpecifier;
+        hash = "sha256-lBATfzPI5f/e/SMxxrvduwujDsrkAiJpZXd9LsOHuQQ=";
       };
+
+      # This release already defaults the web dev server to 127.0.0.1
+      postPatch =
+        builtins.replaceStrings
+          [
+            ''
+              substituteInPlace apps/web/vite.config.ts \
+                --replace-fail 'const host = explicitHost || "localhost";' \
+                               'const host = explicitHost || "127.0.0.1";'
+            ''
+          ]
+          [ "" ]
+          oldAttrs.postPatch
+        + patchUndiciSpecifier;
 
       postInstall =
         oldAttrs.postInstall

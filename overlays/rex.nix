@@ -4,11 +4,11 @@ let
   package = rex.packages.${final.stdenv.hostPlatform.system}.default;
   app = final.stdenvNoCC.mkDerivation rec {
     pname = "${package.pname}-app";
-    version = "1.0.1-2280";
+    version = "1.0.1-2383";
 
     src = final.fetchurl {
       url = "https://blob.superlogical.com/public/rex-app/snapshot/Rex-${version}.dmg";
-      hash = "sha256-ljrPGX6E3NKyEDmG65Qz6aLneTVFaowljYLI2x04ARs=";
+      hash = "sha256-SzDpLh0Ce7RSsUe2eSGN8nzyuHrVxepPLEA3Cd1CiEk=";
     };
 
     nativeBuildInputs = [ final.undmg ];
