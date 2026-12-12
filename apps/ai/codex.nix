@@ -75,6 +75,9 @@ in
             "estimated-thread-cost"
           ];
         };
+      }
+      // lib.optionalAttrs (config.agents.hooks != { }) {
+        inherit (config.agents) hooks;
       };
     };
   };

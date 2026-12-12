@@ -18,6 +18,9 @@ in
       package = pkgs.claude-code;
       inherit (config.agents) skills;
       mutableSettings = true;
+      settings = lib.mkIf (config.agents.hooks != { }) {
+        inherit (config.agents) hooks;
+      };
     };
 
     home.activation.herdrClaudeIntegration = lib.mkIf herdrInstalled (

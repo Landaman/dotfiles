@@ -33,6 +33,7 @@ nix-darwin.lib.darwinSystem {
         config,
         hostname,
         pkgs,
+        lib,
         ...
       }:
       let
@@ -58,6 +59,7 @@ nix-darwin.lib.darwinSystem {
         networking.computerName = "Ian's MacBook Pro";
         networking.hostName = hostname;
         user.username = "ianwright";
+        agents.hooks = import ../apps/ai/git-workflow-hooks.nix { inherit pkgs lib; };
         # The platform the configuration will be used on.
         nixpkgs.hostPlatform = "aarch64-darwin";
 

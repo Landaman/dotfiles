@@ -24,6 +24,7 @@ nixpkgs.lib.nixosSystem {
       {
         config,
         pkgs,
+        lib,
         ...
       }:
       {
@@ -48,6 +49,7 @@ nixpkgs.lib.nixosSystem {
         ];
 
         headless.enable = true;
+        agents.hooks = import ../apps/ai/git-workflow-hooks.nix { inherit pkgs lib; };
 
         # Leave headroom for services while deployments build and unpack on the HDD
         nix.settings = {
