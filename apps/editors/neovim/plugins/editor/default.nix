@@ -2,7 +2,6 @@
   imports = [
     ./autopairs.nix
     ./blink.nix
-    ./copilot.nix
     ./indent-line.nix
     ./mini.nix
     ./scrolleof.nix
