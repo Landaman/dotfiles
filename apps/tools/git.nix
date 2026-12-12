@@ -12,10 +12,7 @@ in
   files.ignoreGlobs = [ "**/.husky/_/" ];
 
   home-manager.users.${username} = {
-    home.packages = with pkgs; [
-      git-crypt
-      glab
-    ];
+    home.packages = [ pkgs.git-crypt ];
 
     programs = {
       git = {
