@@ -21,6 +21,9 @@ let
         hash = "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=";
       };
 
+      # Avoid invoking strip on every file in node_modules and the Electron bundle
+      stripDebugList = [ "bin" ];
+
       pnpmDeps = final.fetchPnpmDeps {
         inherit (finalAttrs)
           pname
