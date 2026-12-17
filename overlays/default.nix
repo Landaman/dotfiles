@@ -1,6 +1,5 @@
-{ herdr, rex }:
+{ rex }:
 [
-  (import ./herdr.nix { inherit herdr; })
   (import ./rex.nix { inherit rex; })
   (import ./dotrush.nix)
   (import ./clrdbg.nix)

@@ -8,7 +8,10 @@ let
 in
 {
   config.home-manager.users.${username} = {
-    home.packages = [ pkgs.herdr-app ];
+    home.packages = [
+      pkgs.herdr-desktop
+      pkgs.herdr-core
+    ];
 
     programs.herdr = {
       enable = true;
