@@ -9,7 +9,6 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     catppuccin.url = "github:catppuccin/nix";
-    herdr.url = "github:herdrdev/herdr";
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
     deploy-rs.url = "github:serokell/deploy-rs";
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
@@ -25,14 +24,13 @@
       nixpkgs-stable,
       home-manager,
       catppuccin,
-      herdr,
       rex,
       nixos-hardware,
       deploy-rs,
     }:
     let
       secrets = builtins.fromJSON (builtins.readFile ./secrets.json);
-      overlays = import ./overlays { inherit herdr rex; };
+      overlays = import ./overlays { inherit rex; };
       mkPiHole = import ./hosts/mk-pi-hole.nix {
         inherit
           nixpkgs
