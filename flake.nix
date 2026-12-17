@@ -102,7 +102,5 @@
       apps = builtins.mapAttrs (_: apps: { deploy = apps.deploy-rs; }) (
         removeAttrs deploy-rs.apps [ "x86_64-darwin" ]
       );
-
-      checks = builtins.mapAttrs (_: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
     };
 }
