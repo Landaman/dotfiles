@@ -8,7 +8,7 @@ let
   context = builtins.readFile ./personal-agents.md;
 in
 {
-  agents.skills.pr-media = builtins.readFile ../apps/ai/skills/pr-media/SKILL.md;
+  agents.skills.create-pr = builtins.readFile ../apps/ai/skills/create-pr/SKILL.md;
   agents.hooks = import ../apps/ai/git-workflow-hooks.nix { inherit pkgs lib; };
 
   home-manager.users.${config.user.username}.programs = {
