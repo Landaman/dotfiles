@@ -3,6 +3,7 @@
   _class,
   config,
   lib,
+  homeManager,
   ...
 }:
 let
@@ -20,6 +21,13 @@ lib.mkMerge [
       ]
     );
   }
+  (lib.optionalAttrs (_class == "darwin") {
+    home-manager.users.${username}.home.activation.signT3Code =
+      import ../../lib/mac-sign-app.nix { inherit pkgs homeManager; } {
+        appName = "T3 Code (Beta)";
+        keyName = "t3code";
+      };
+  })
   (lib.optionalAttrs (_class == "nixos") (
     lib.mkIf config.headless.enable {
       services.tailscale.machineServe."${toString servePort}".target =

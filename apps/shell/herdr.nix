@@ -1,6 +1,8 @@
 {
   config,
   pkgs,
+  lib,
+  homeManager,
   ...
 }:
 let
@@ -12,6 +14,13 @@ in
       pkgs.herdr-desktop
       pkgs.herdr-core
     ];
+
+    home.activation.signHerdr = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+      import ../../lib/mac-sign-app.nix { inherit pkgs homeManager; } {
+        appName = "Herdr";
+        keyName = "herdr";
+      }
+    );
 
     programs.herdr = {
       enable = true;
