@@ -41,6 +41,7 @@ nixpkgs.lib.nixosSystem {
           ../apps/editors
           ../apps/lang
           ../apps/window
+          ../apps/window/hyprland/tray.nix
           ../apps/desktop/firefox.nix
           ../apps/desktop/chrome.nix
           ../apps/utilities/tailscale
