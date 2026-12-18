@@ -1,6 +1,6 @@
 final: prev:
 let
-  version = "0.1.15";
+  version = "0.1.16";
   appName = "T3 Code (Beta)";
   electron = final.electron_44;
 
@@ -18,7 +18,7 @@ let
         owner = "pingdotgg";
         repo = "t3code";
         tag = "v${version}";
-        hash = "sha256-Xuey54cYbOaXg3RCbqgC+3+DKx/f56zhJ5CGxtPRR+I=";
+        hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
       };
 
       # Avoid invoking strip on every file in node_modules and the Electron bundle
@@ -34,7 +34,7 @@ let
         pnpm = final.pnpm_12;
         fetcherVersion = 5;
         postPatch = patchUndiciSpecifier;
-        hash = "sha256-lBATfzPI5f/e/SMxxrvduwujDsrkAiJpZXd9LsOHuQQ=";
+        hash = "sha256-BOXiyB77KQ1Yp7/v5T50ptvXt66pxukpJD49RAS7X/k=";
       };
 
       # This release already defaults the web dev server to 127.0.0.1
