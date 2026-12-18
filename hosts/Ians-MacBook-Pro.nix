@@ -32,8 +32,6 @@ nix-darwin.lib.darwinSystem {
       {
         config,
         hostname,
-        pkgs,
-        lib,
         ...
       }:
       let
@@ -41,6 +39,7 @@ nix-darwin.lib.darwinSystem {
       in
       {
         imports = [
+          ./personal-agents.nix
           ../modules/files.nix
           ../settings
           ../settings/mac.nix
@@ -59,7 +58,6 @@ nix-darwin.lib.darwinSystem {
         networking.computerName = "Ian's MacBook Pro";
         networking.hostName = hostname;
         user.username = "ianwright";
-        agents.hooks = import ../apps/ai/git-workflow-hooks.nix { inherit pkgs lib; };
         # The platform the configuration will be used on.
         nixpkgs.hostPlatform = "aarch64-darwin";
 
@@ -68,8 +66,6 @@ nix-darwin.lib.darwinSystem {
         system.stateVersion = 6;
         home-manager.users.${username} = {
           home.stateVersion = "26.05";
-          programs.codex.context = builtins.readFile ./personal-agents.md;
-          programs.claude-code.context = builtins.readFile ./personal-claude.md;
           programs.git.settings.user = {
             name = "Ian Wright";
             email = "49083526+Landaman@users.noreply.github.com";

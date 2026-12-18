@@ -30,6 +30,7 @@ nixpkgs.lib.nixosSystem {
       {
         nixpkgs.overlays = overlays;
         imports = [
+          ./personal-agents.nix
           ../hardware/asus-gl552vw.nix
           ../modules/files.nix
           ../settings
@@ -50,7 +51,6 @@ nixpkgs.lib.nixosSystem {
         ];
 
         headless.enable = true;
-        agents.hooks = import ../apps/ai/git-workflow-hooks.nix { inherit pkgs lib; };
 
         # Leave headroom for services while deployments build and unpack on the HDD
         nix.settings = {
@@ -76,8 +76,6 @@ nixpkgs.lib.nixosSystem {
         home-manager.users.${config.user.username} = {
           catppuccin.autoEnable = false;
           home.stateVersion = "26.05";
-          programs.codex.context = builtins.readFile ./personal-agents.md;
-          programs.claude-code.context = builtins.readFile ./personal-claude.md;
           programs.git.settings.user = {
             name = "Ian Wright";
             email = "49083526+Landaman@users.noreply.github.com";

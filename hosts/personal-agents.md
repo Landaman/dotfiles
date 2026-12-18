@@ -21,15 +21,6 @@ yourself to be) are replying on behalf of me
 
 Example: `GPT 5.6 Sol on behalf of Ian`
 
-### PR Screenshots
-
-If I ask for screenshots or a video in the PR description, I don't want
-it included in the repo unless I specifically ask. You should be able to use
-the `--attach` flag with the `gh` cli to do this for initial upload and edits
-
-If the `gh` CLI is too old to do this, tell me that and put the screenshots
-in the thread. Don't try to work around the failure
-
 ### Commit Messages
 
 For Git commits, I like to use the "imperative" style with the Linux-style line
