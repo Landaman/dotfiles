@@ -83,7 +83,17 @@ in
   systemd.services.pihole-web-lan = lib.mkIf (config.networking.lanInterfaces != [ ]) {
     wants = [ "pihole-ftl.service" ];
     after = [ "pihole-ftl.service" ];
+
+    # Wait for pihole-ftl to actually be online, otherwise activation may fail
+    preStart = ''
+      until ${lib.getExe pkgs.netcat-openbsd} -z 127.0.0.1 8080; do
+        sleep 0.2
+      done
+    '';
+
     serviceConfig = {
+      TimeoutStartSec = "30s"; # Don't let the above loop go forever
+
       DynamicUser = true;
       ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd ${webBackend}";
     };
