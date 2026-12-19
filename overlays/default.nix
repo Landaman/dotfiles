@@ -5,6 +5,7 @@
   (import ./clrdbg.nix)
   (import ./herdr-app.nix)
   (import ./ghostty.nix)
+  (import ./daisydisk.nix)
   (import ./terraform.nix)
   (import ./tailscale.nix)
   (import ./corepack.nix)
