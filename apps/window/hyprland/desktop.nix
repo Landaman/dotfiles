@@ -73,6 +73,8 @@ in
         Description = "Lock the Hyprland session";
         After = [ "wayland-session-waitenv.service" ];
         PartOf = [ "graphical-session.target" ];
+        # Keep the active lock client connected during Home Manager activation
+        X-SwitchMethod = "keep-old";
       };
       Service.ExecStart = lib.getExe pkgs.hyprlock;
       Install.WantedBy = [ "graphical-session.target" ];
