@@ -12,6 +12,8 @@
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
     deploy-rs.url = "github:serokell/deploy-rs";
     deploy-rs.inputs.nixpkgs.follows = "nixpkgs";
+    lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
+    lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
     nixos-hardware.url = "github:nixos/nixos-hardware";
     nixos-hardware.inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -25,6 +27,7 @@
       home-manager,
       catppuccin,
       rex,
+      lanzaboote,
       nixos-hardware,
       deploy-rs,
     }:
@@ -56,6 +59,7 @@
       nixosConfigurations = {
         fedora-home-server = import ./hosts/fedora-home-server.nix {
           inherit
+            lanzaboote
             nixpkgs
             secrets
             overlays

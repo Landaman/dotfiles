@@ -1,6 +1,7 @@
 # Build the Fedora home server from pinned nixpkgs, secrets, and shared overlays
 {
   nixpkgs,
+  lanzaboote,
   secrets,
   overlays,
   home-manager,
@@ -20,6 +21,7 @@ nixpkgs.lib.nixosSystem {
     systemName = "fedora-home-server";
   };
   modules = [
+    lanzaboote.nixosModules.lanzaboote
     (
       {
         config,

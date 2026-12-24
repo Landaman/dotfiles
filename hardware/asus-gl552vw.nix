@@ -1,4 +1,9 @@
-{ lib, modulesPath, ... }:
+{
+  lib,
+  pkgs,
+  modulesPath,
+  ...
+}:
 {
   imports = [ "${modulesPath}/installer/scan/not-detected.nix" ];
 
@@ -6,7 +11,15 @@
   hardware.cpu.intel.updateMicrocode = lib.mkDefault true;
   hardware.enableRedistributableFirmware = true;
 
+  environment.systemPackages = [ pkgs.sbctl ];
+
   boot = {
+    lanzaboote = {
+      enable = true;
+      pkiBundle = "/var/lib/sbctl";
+      configurationLimit = 8;
+    };
+
     initrd = {
       availableKernelModules = [
         "xhci_pci"
@@ -24,7 +37,7 @@
     kernelModules = [ "kvm-intel" ];
     loader = {
       efi.canTouchEfiVariables = true;
-      systemd-boot.enable = true;
+      systemd-boot.editor = false;
     };
   };
 
