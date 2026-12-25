@@ -8,8 +8,49 @@
 }:
 let
   username = config.user.username;
-  herdrInstalled = lib.elem pkgs.herdr (config.home-manager.users.${username}.home.packages or [ ]);
-  rexInstalled = lib.elem pkgs.rex (config.home-manager.users.${username}.home.packages or [ ]);
+  user = config.home-manager.users.${username};
+  codexHome =
+    if user.home.preferXdgDirectories then
+      "${user.xdg.configHome}/codex"
+    else
+      "${user.home.homeDirectory}/.codex";
+
+  # Return Codex trust entries for the merged matcher groups of one declared event
+  hookTrustEntries =
+    event: groups:
+    let
+      # Codex indexes PreToolUse as pre_tool_use, then by group and handler position
+      eventKey = lib.toLower (
+        lib.concatStringsSep "_" (
+          lib.filter (word: word != "") (lib.flatten (builtins.split "([A-Z][a-z]*)" event))
+        )
+      );
+      # Hash one handler with Codex's command defaults and its enclosing matcher
+      entry =
+        groupIndex: group: hookIndex: handler:
+        let
+          identity = group // {
+            event_name = eventKey;
+            hooks = [
+              (
+                {
+                  async = false;
+                  timeout = 600;
+                }
+                // handler
+              )
+            ];
+          };
+          key = "${codexHome}/config.toml:${eventKey}:${toString groupIndex}:${toString hookIndex}";
+        in
+        lib.nameValuePair key {
+          trusted_hash = "sha256:${builtins.hashString "sha256" (builtins.toJSON identity)}";
+        };
+    in
+    lib.concatLists (lib.imap0 (i: group: lib.imap0 (entry i group) group.hooks) groups);
+
+  herdrInstalled = lib.elem pkgs.herdr (user.home.packages or [ ]);
+  rexInstalled = lib.elem pkgs.rex (user.home.packages or [ ]);
   closeStartupWindow = pkgs.writeShellApplication {
     name = "close-chatgpt-startup-window";
     runtimeInputs = with pkgs; [
@@ -115,7 +156,11 @@ in
         };
       }
       // lib.optionalAttrs (config.agents.hooks != { }) {
-        inherit (config.agents) hooks;
+        hooks = config.agents.hooks // {
+          state = builtins.listToAttrs (
+            lib.concatLists (lib.mapAttrsToList hookTrustEntries config.agents.hooks)
+          );
+        };
       };
     };
   }

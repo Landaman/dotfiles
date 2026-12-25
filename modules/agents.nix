@@ -10,7 +10,7 @@
     hooks = lib.mkOption {
       type = lib.types.attrsOf (lib.types.listOf lib.types.attrs);
       default = { };
-      description = "User-scoped hooks shared by Codex and Claude Code, keyed by hook event. Set an event to an empty list to clear a previously configured event from mutable settings";
+      description = "User-scoped hooks shared by Codex and Claude Code, keyed by hook event. Codex trusts command hooks declared here. Set an event to an empty list to clear a previously configured event from mutable settings";
     };
   };
 }
