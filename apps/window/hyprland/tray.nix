@@ -1,7 +1,10 @@
-{ config, ... }:
 {
-  # Both desktops share the user bus. UWSM supplies the physical display,
-  # so headless applications can register without a second bar or watcher
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   home-manager.users.${config.user.username} = {
     programs.waybar = {
       enable = true;
@@ -21,10 +24,22 @@
       '';
     };
 
-    # Let services ordered after Waybar wait for the shared watcher
-    systemd.user.services.waybar.Service = {
-      Type = "dbus";
-      BusName = "org.kde.StatusNotifierWatcher";
+    # Both bars share one watcher on the user bus. Either display can start first
+    systemd.user.services.headless-waybar = lib.mkIf config.headless.enable {
+      Unit = {
+        Description = "Tray host for headless Hyprland";
+        Requires = [ "headless-hyprland.service" ];
+        After = [ "headless-hyprland.service" ];
+        PartOf = [ "headless-hyprland.service" ];
+      };
+      Service = {
+        Environment = "WAYLAND_DISPLAY=%t/ah/wayland-1";
+        UnsetEnvironment = "DISPLAY WAYLAND_SOCKET HYPRLAND_INSTANCE_SIGNATURE";
+        ExecStart = lib.getExe pkgs.waybar;
+        ExecStartPost = "${lib.getExe' pkgs.glib "gdbus"} wait --session --timeout 20 org.kde.StatusNotifierWatcher";
+        Restart = "on-failure";
+        RestartSec = "5s";
+      };
     };
   };
 }

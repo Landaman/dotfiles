@@ -171,9 +171,11 @@ in
           Unit = {
             Description = "Start ChatGPT in the tray on headless Hyprland";
             Requires = [ "headless-hyprland.service" ];
+            PartOf = [ "headless-hyprland.service" ];
+            Wants = [ "headless-waybar.service" ];
             After = [
               "headless-hyprland.service"
-              "waybar.service"
+              "headless-waybar.service"
             ];
           };
           Service = {
@@ -184,7 +186,7 @@ in
             Restart = "on-failure";
             RestartSec = "5s";
           };
-          Install.WantedBy = [ "waybar.service" ];
+          Install.WantedBy = [ "headless-hyprland.service" ];
         };
   };
 }

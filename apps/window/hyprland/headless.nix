@@ -98,7 +98,7 @@ lib.mkIf config.headless.enable {
             "HYPRLAND_NO_SD_VARS=1"
           ];
           UnsetEnvironment = "DISPLAY WAYLAND_SOCKET HYPRLAND_INSTANCE_SIGNATURE";
-          TimeoutStartSec = "30s";
+          TimeoutStartSec = "90s";
           TimeoutStopSec = "10s";
           Restart = "on-failure";
         };
