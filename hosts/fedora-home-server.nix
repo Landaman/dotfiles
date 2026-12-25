@@ -69,6 +69,9 @@ nixpkgs.lib.nixosSystem {
           linger = true;
         };
 
+        # Lingering user managers must not load units until Home Manager has linked the current ones
+        systemd.services."user@".after = [ "home-manager-${config.user.username}.service" ];
+
         services.tailscale.autoConnect.enable = true;
         networking.lanInterfaces = [
           "wlan0"
