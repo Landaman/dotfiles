@@ -51,42 +51,9 @@ let
 
   herdrInstalled = lib.elem pkgs.herdr (user.home.packages or [ ]);
   rexInstalled = lib.elem pkgs.rex (user.home.packages or [ ]);
-  closeStartupWindow = pkgs.writeShellApplication {
-    name = "close-chatgpt-startup-window";
-    runtimeInputs = with pkgs; [
-      hyprland
-      jq
-      systemd
-      coreutils
-    ];
-    text = ''
-      # Print the startup window address only when MAINPID owns a tray item
-      startup_window() {
-        local watcher=org.kde.StatusNotifierWatcher items
-        items=$(busctl --user --json=short get-property "$watcher" /StatusNotifierWatcher \
-          "$watcher" RegisteredStatusNotifierItems) || return 1
-        busctl --user --json=short list | jq -e --argjson pid "$MAINPID" --argjson items "$items" '
-          any(.[] | select(.pid == $pid); .name as $name | $items.data[] | startswith($name + "/"))
-        ' >/dev/null || return 1
-
-        XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR/ah" hyprctl -i 0 -j clients | jq -er --argjson pid "$MAINPID" '
-          first(.[] | select(.pid == $pid and .class == "chatgpt" and .mapped) | .address) // empty
-        '
-      }
-
-      for _ in {1..60}; do
-        sleep 1
-        address=$(startup_window) || continue
-        # Electron can show the window again while startup is still in progress
-        sleep 5
-        [[ $(startup_window) == "$address" ]] || exit 0
-        XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR/ah" hyprctl -i 0 dispatch "hl.dsp.window.close({window='address:$address'})"
-        exit 0
-      done
-
-      # Leave the app usable if tray registration fails
-      echo "ChatGPT window or tray item unavailable, skipping startup close" >&2
-    '';
+  closeStartupWindow = import ../../lib/close-startup-window.nix { inherit pkgs; } {
+    appName = "ChatGPT";
+    windowClass = "chatgpt";
   };
 in
 {
@@ -182,7 +149,7 @@ in
             Environment = "WAYLAND_DISPLAY=%t/ah/wayland-1";
             UnsetEnvironment = "DISPLAY WAYLAND_SOCKET HYPRLAND_INSTANCE_SIGNATURE";
             ExecStart = "${pkgs.chatgpt}/bin/chatgpt --ozone-platform=wayland";
-            ExecStartPost = "${closeStartupWindow}/bin/close-chatgpt-startup-window";
+            ExecStartPost = lib.getExe closeStartupWindow;
             Restart = "on-failure";
             RestartSec = "5s";
           };
