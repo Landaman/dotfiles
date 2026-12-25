@@ -12,5 +12,6 @@
   (import ./catppuccin-zsh-fsh.nix)
   (import ./zoxide-fzf-tmux-session.nix)
   (import ./claude-code.nix)
+  (import ./claude-desktop.nix)
   (import ./t3code.nix)
 ]
