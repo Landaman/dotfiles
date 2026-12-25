@@ -37,12 +37,29 @@ in
       package = null;
       portalPackage = null;
       configType = "lua";
+      plugins = [ pkgs.hyprlandPlugins.hyprbars ];
 
       # UWSM owns the graphical session environment and service lifetime
       systemd.enable = false;
       extraConfig = ''
         hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
         hl.bind("ALT + space", hl.dsp.exec_cmd("${lib.getExe pkgs.fuzzel}"))
+
+        hl.config({ plugin = { hyprbars = { bar_height = 28, bar_text_size = 12 } } })
+        hl.plugin.hyprbars.add_button({
+          bg_color = "rgb(b42332)",
+          fg_color = "rgb(ffffff)",
+          size = 18,
+          icon = "×",
+          action = "hyprctl dispatch 'hl.dsp.window.close()'",
+        })
+        hl.plugin.hyprbars.add_button({
+          bg_color = "rgb(f2bb45)",
+          fg_color = "rgb(242424)",
+          size = 18,
+          icon = "−",
+          action = [[hyprctl dispatch 'hl.dsp.window.move({ workspace = "special:minimized", follow = false })']],
+        })
       '';
     };
 
