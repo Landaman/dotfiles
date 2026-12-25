@@ -12,19 +12,26 @@ let
   # Weston listens on this socket for the nested Hyprland session
   headlessSocketName = "wayland-headless-backend";
 
-  # Aquamarine 0.16 binds hardcoded protocol versions that headless Weston does not advertise
+  # The nested compositor uses Weston's Wayland backend and must leave the physical seat to the desktop
+  # Aquamarine 0.16 also requests protocol versions that headless Weston does not advertise
   headlessAquamarine = pkgs.aquamarine.overrideAttrs (old: {
     postPatch =
       (old.postPatch or "")
       + "\n"
       + ''
+        substituteInPlace src/backend/Backend.cpp \
+          --replace-fail '    for (auto const& b : backends) {' \
+          '    for (auto const& b : backends) {
+                if (b.backendType == AQ_BACKEND_DRM)
+                    continue; // This build runs inside Weston'
+
         substituteInPlace src/backend/Wayland.cpp \
           --replace-fail "&wl_seat_interface, 9)" "&wl_seat_interface, std::min(version, 9U))" \
           --replace-fail "&xdg_wm_base_interface, 6)" "&xdg_wm_base_interface, std::min(version, 6U))" \
           --replace-fail "&wl_compositor_interface, 6)" "&wl_compositor_interface, std::min(version, 6U))"
       '';
   });
-  # The protocol fix keeps the library ABI and can reuse the cached Hyprland build
+  # The patched library keeps its ABI and can reuse the cached Hyprland build
   headlessHyprland = pkgs.replaceDependency {
     drv = pkgs.hyprland;
     oldDependency = pkgs.aquamarine;
