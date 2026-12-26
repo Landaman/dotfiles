@@ -89,8 +89,13 @@ nixpkgs.lib.nixosSystem {
           programs.jujutsu.settings.user.name = "Ian Wright";
 
           # Weston advertises its first render node to clients even when DRI_PRIME changes its renderer
-          systemd.user.services.headless-hyprland-backend.Service.InaccessiblePaths =
-            "-/dev/dri/by-path/pci-0000:01:00.0-render";
+          systemd.user.services.headless-hyprland-backend.Service = {
+            InaccessiblePaths = "-/dev/dri/by-path/pci-0000:01:00.0-render";
+            # NVIDIA EGL can still load without its render node and only offers DMA-BUF v3 here
+            Environment = [
+              "__EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json"
+            ];
+          };
         };
 
         # Closing the lid locks the desktop while the server stays awake
