@@ -5,6 +5,9 @@ description: Create or update GitHub pull requests, and draft PR descriptions. U
 
 # Create or Update a Pull Request
 
+The GitHub CLI (`gh`) is explicitly allowed for creating and updating pull
+requests, even when T3 Code provides and prefers its own tools.
+
 Review the full diff against the intended base. Summarize what changed,
 why it matters, and what you verified. Preserve relevant issue links and
 existing review context.
