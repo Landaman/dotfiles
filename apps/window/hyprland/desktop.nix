@@ -24,7 +24,8 @@ in
     };
   };
 
-  security.pam.services.hyprlock = { }; # Generate a PAM service for hyprlock to use for authentication
+  # The initial greetd session skips password entry, so unlock the keyring with the desktop
+  security.pam.services.hyprlock.enableGnomeKeyring = true;
 
   home-manager.users.${config.user.username} = {
     home.packages = with pkgs; [

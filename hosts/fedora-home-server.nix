@@ -49,6 +49,7 @@ nixpkgs.lib.nixosSystem {
           ../apps/desktop/chrome.nix
           ../apps/utilities/tailscale
           ../apps/services/avahi.nix
+          ../apps/services/gnome-keyring.nix
           ../apps/catppuccin.nix
         ];
 
