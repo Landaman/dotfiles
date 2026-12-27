@@ -8,6 +8,10 @@
   catppuccin,
   flake,
 }:
+let
+  systemSecrets = secrets.fedora-home-server;
+  networkSecrets = secrets.networks.${systemSecrets.network};
+in
 nixpkgs.lib.nixosSystem {
   specialArgs = {
     inherit
@@ -37,7 +41,6 @@ nixpkgs.lib.nixosSystem {
           ../modules/files.nix
           ../settings
           ../settings/home-manager.nix
-          ../settings/wifi.nix
           ../apps/ai
           ../apps/shell
           ../apps/tools
@@ -74,10 +77,18 @@ nixpkgs.lib.nixosSystem {
         systemd.services."user@".after = [ "home-manager-${config.user.username}.service" ];
 
         services.tailscale.autoConnect.enable = true;
-        networking.lanInterfaces = [
-          "wlan0"
-          "enp3s0f1"
-        ];
+        networking = {
+          lanInterfaces = [ "enp3s0f1" ];
+          useDHCP = false;
+          interfaces.enp3s0f1.useDHCP = true;
+          # Pin IPv4 through dhcpcd so it keeps handling IPv6 router advertisements
+          dhcpcd.extraConfig = ''
+            interface enp3s0f1
+            static ip_address=${systemSecrets.ipAddress}/${toString networkSecrets.ipPrefixLength}
+            static routers=${networkSecrets.defaultGateway}
+            static domain_name_servers=${networkSecrets.defaultGateway}
+          '';
+        };
 
         home-manager.users.${config.user.username} = {
           catppuccin.autoEnable = false;
