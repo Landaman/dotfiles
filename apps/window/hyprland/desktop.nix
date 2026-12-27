@@ -24,9 +24,6 @@ in
     };
   };
 
-  # The initial greetd session skips password entry, so unlock the keyring with the desktop
-  security.pam.services.hyprlock.enableGnomeKeyring = true;
-
   home-manager.users.${config.user.username} = {
     home.packages = with pkgs; [
       grim
