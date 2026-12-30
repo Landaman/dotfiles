@@ -1,14 +1,8 @@
 final: prev:
 let
-  version = "0.1.16";
+  version = "0.1.18";
   appName = "T3 Code (Beta)";
   electron = final.electron_44;
-
-  # Match the resolved lockfile specifier expected by nixpkgs' pnpm
-  patchUndiciSpecifier = ''
-    substituteInPlace apps/server/package.json \
-      --replace-fail '"undici": "catalog:"' '"undici": "8.12.4"'
-  '';
 
   unwrapped = prev.t3code.unwrapped.overrideAttrs (
     finalAttrs: oldAttrs: {
@@ -18,7 +12,7 @@ let
         owner = "pingdotgg";
         repo = "t3code";
         tag = "v${version}";
-        hash = "sha256-g7iwYrCBnxcIZ/oOC7JmHyY3Z32dVq6R5j0+1MJtw8M=";
+        hash = "sha256-XZCFcfX3hXEYxmWjqo+18tLf/pGuvkUye1K8WXK9L04=";
       };
 
       # Avoid invoking strip on every file in node_modules and the Electron bundle
@@ -30,34 +24,21 @@ let
           version
           src
           pnpmWorkspaces
+          prePnpmInstall
           ;
         pnpm = final.pnpm_12;
         fetcherVersion = 5;
-        postPatch = patchUndiciSpecifier;
-        hash = "sha256-BOXiyB77KQ1Yp7/v5T50ptvXt66pxukpJD49RAS7X/k=";
+        hash = "sha256-17nEz52MVS4lZkP5sPaOuLJAxJvj8AUhn0M5lm3eUZA=";
       };
 
-      # This release already defaults the web dev server to 127.0.0.1
-      postPatch =
-        builtins.replaceStrings
-          [
-            ''
-              substituteInPlace apps/web/vite.config.ts \
-                --replace-fail 'const host = explicitHost || "localhost";' \
-                               'const host = explicitHost || "127.0.0.1";'
-            ''
-          ]
-          [ "" ]
-          oldAttrs.postPatch
-        + patchUndiciSpecifier;
-
-      postInstall =
-        oldAttrs.postInstall
+      # Package before installPhase reinstalls without build tools such as electron-builder
+      preInstall =
+        oldAttrs.preInstall
         + final.lib.optionalString final.stdenv.hostPlatform.isDarwin ''
           # Packaged mode resolves both the desktop and backend from this root
           mkdir -p stage/apps/{desktop,server}
-          cp -R "$out/libexec/t3code/apps/desktop/"{dist-electron,prod-resources} stage/apps/desktop/
-          cp -R "$out/libexec/t3code/apps/server/dist" stage/apps/server/
+          cp -R apps/desktop/dist-electron stage/apps/desktop/
+          cp -R apps/server/dist stage/apps/server/
           cat > stage/package.json <<'EOF'
           ${builtins.toJSON {
             name = "t3code";
@@ -92,14 +73,36 @@ let
           cp -R ${electron.dist} electron-dist
           chmod -R u+w electron-dist
           export CSC_IDENTITY_AUTO_DISCOVERY=false
-          node "$out/libexec/t3code/apps/desktop/node_modules/electron-builder/cli.js" \
+          node apps/desktop/node_modules/electron-builder/cli.js \
             --projectDir stage --config "$PWD/electron-builder.json" \
             -c.electronDist="$PWD/electron-dist" --dir --mac --${final.stdenv.hostPlatform.node.arch}
+
+          # Keep the privacy usage descriptions that nixpkgs imports from upstream
+          ${final.python3.interpreter} - "$out/Applications/${appName}.app/Contents/Info.plist" \
+            stage/bundle/mac*/'${appName}.app'/Contents/Info.plist <<'EOF'
+          import plistlib, sys
+          with open(sys.argv[1], "rb") as source, open(sys.argv[2], "rb") as target:
+              old, new = plistlib.load(source), plistlib.load(target)
+          new.update({k: v for k, v in old.items() if k.startswith("NS") and k.endswith("UsageDescription")})
+          with open(sys.argv[2], "wb") as target:
+              plistlib.dump(new, target)
+          EOF
 
           rm -r "$out/Applications"
           mkdir -p "$out/Applications"
           mv stage/bundle/mac*/'${appName}.app' "$out/Applications/"
-          app="$out/Applications/${appName}.app/Contents/Resources/app"
+        '';
+
+      postInstall =
+        oldAttrs.postInstall
+        + final.lib.optionalString final.stdenv.hostPlatform.isDarwin ''
+          resources="$out/Applications/${appName}.app/Contents/Resources"
+          app="$resources/app"
+          cp -R "$out/libexec/t3code/apps/desktop/prod-resources" "$app/apps/desktop/"
+          # Packaged mode looks for the Apple Speech helper among the bundle resources
+          mkdir -p "$resources/apple-speech"
+          ln -s "$out/libexec/t3code/native/apple-speech/build/${final.stdenv.hostPlatform.node.arch}/t3-apple-speech" \
+            "$resources/apple-speech/t3-apple-speech"
           # Keep pnpm's native modules and executable helpers outside an archive
           ln -s "$out/libexec/t3code/node_modules" "$app/node_modules"
           for component in desktop server; do
@@ -122,15 +125,6 @@ let
           hash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
         };
 
-        # Use the BSD ps and GNU date available to Darwin builds
-        postPatch =
-          (attrs.postPatch or "")
-          + final.lib.optionalString final.stdenv.hostPlatform.isDarwin ''
-            substituteInPlace src/main.rs \
-              --replace-fail 'Command::new("ps")' 'Command::new("${final.ps}/bin/ps")' \
-              --replace-fail '"-r",' '"-d",' \
-              --replace-fail '&(row.start_time_micros / 1_000_000).to_string(),' '&format!("@{}", row.start_time_micros / 1_000_000),'
-          '';
       });
 in
 {
@@ -142,8 +136,12 @@ in
     // final.lib.optionalAttrs final.stdenv.hostPlatform.isDarwin {
       # Apply upstream's optional provider environment to Finder launches too
       symlinkJoin =
-        args:
+        argsFor:
         final.symlinkJoin (
+          finalAttrs:
+          let
+            args = argsFor finalAttrs;
+          in
           args
           // {
             postBuild = args.postBuild + ''
@@ -154,6 +152,7 @@ in
 
               # Capture only upstream's optional runtime environment, without the build PATH
               env -u PATH -u T3CODE_RESOURCE_MONITOR_PATH -u T3CODE_CLOUDFLARED_PATH \
+                -u T3CODE_DESKTOP_LAUNCHER_PATH \
                 -u T3CODE_TELEMETRY_ENABLED ELECTRON_RUN_AS_NODE=1 \
                 "$out/bin/t3code-desktop" -e '
                   const fs = require("node:fs");
@@ -164,6 +163,7 @@ in
                     resourceMonitorPath: process.env.T3CODE_RESOURCE_MONITOR_PATH,
                     cloudflaredPath: process.env.T3CODE_CLOUDFLARED_PATH,
                     telemetryEnabled: process.env.T3CODE_TELEMETRY_ENABLED,
+                    launcherPath: process.env.T3CODE_DESKTOP_LAUNCHER_PATH,
                   }));
                   const manifestPath = path.join(app, "package.json");
                   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
@@ -173,7 +173,7 @@ in
 
               # Keep Electron as CFBundleExecutable so LaunchServices retains its real PID
               cat > "$app/nix-entry.cjs" <<'EOF'
-              const { providerPath, resourceMonitorPath, cloudflaredPath, telemetryEnabled } = require("./nix-environment.json");
+              const { providerPath, resourceMonitorPath, cloudflaredPath, telemetryEnabled, launcherPath } = require("./nix-environment.json");
               if (providerPath) {
                 process.env.PATH = [providerPath, process.env.PATH].filter(Boolean).join(require("node:path").delimiter);
               }
@@ -185,6 +185,9 @@ in
               }
               if (telemetryEnabled !== undefined && process.env.T3CODE_TELEMETRY_ENABLED === undefined) {
                 process.env.T3CODE_TELEMETRY_ENABLED = telemetryEnabled;
+              }
+              if (launcherPath && process.env.T3CODE_DESKTOP_LAUNCHER_PATH === undefined) {
+                process.env.T3CODE_DESKTOP_LAUNCHER_PATH = launcherPath;
               }
               process.env.T3CODE_DISABLE_AUTO_UPDATE = "true";
               require("./apps/desktop/dist-electron/boot.cjs");

@@ -14,4 +14,7 @@
   (import ./claude-code.nix)
   (import ./claude-desktop.nix)
   (import ./t3code.nix)
+  (import ./fastmod.nix)
+  (import ./gitstatus.nix)
+  (import ./zig.nix)
 ]
